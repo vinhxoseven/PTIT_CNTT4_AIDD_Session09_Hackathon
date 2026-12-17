@@ -1,0 +1,44 @@
+CREATE DATABASE IF NOT EXISTS pawcare_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE pawcare_db;
+
+DROP TABLE IF EXISTS reschedule_logs;
+DROP TABLE IF EXISTS stays;
+
+CREATE TABLE stays (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  pet_name VARCHAR(100) NOT NULL,
+  owner_name VARCHAR(100) NOT NULL,
+  kennel_type VARCHAR(10) NOT NULL,
+  check_in_date DATE NOT NULL,
+  nights INT NOT NULL,
+  total_price INT NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'BOOKED',
+  reschedule_count INT NOT NULL DEFAULT 0,
+  total_fee INT NOT NULL DEFAULT 0,
+  voucher_code VARCHAR(50) NULL,
+  discount_amount INT NOT NULL DEFAULT 0,
+  final_price INT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE reschedule_logs (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  stay_id BIGINT NOT NULL,
+  old_date DATE NOT NULL,
+  new_date DATE NOT NULL,
+  days_before INT NOT NULL,
+  fee INT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_reschedule_logs_stay FOREIGN KEY (stay_id) REFERENCES stays(id) ON DELETE CASCADE
+);
+
+-- Default system date (PAWCARE_TODAY): 2026-12-20
+INSERT INTO stays (pet_name, owner_name, kennel_type, check_in_date, nights, total_price, status, final_price) VALUES
+  ('Milo',  'Nguyen Minh Anh', 'SMALL', '2026-12-25', 2, 400000, 'BOOKED', 400000),
+  ('Bong',  'Tran Quoc Bao',   'SMALL', '2026-12-22', 3, 600000, 'BOOKED', 600000),
+  ('Lucky', 'Le Thu Ha',       'LARGE', '2026-12-20', 2, 500000, 'BOOKED', 500000),
+  ('Kiki',  'Pham Gia Huy',    'SMALL', '2026-12-28', 1, 200000, 'CANCELLED', 0),
+  ('Max',   'Do Hai Nam',      'LARGE', '2026-12-15', 2, 500000, 'COMPLETED', 500000),
+  ('Su',    'Vo Lan Chi',      'SMALL', '2026-12-26', 1, 200000, 'BOOKED', 200000),
+  ('Bi',    'Hoang Duc Anh',   'SMALL', '2026-12-26', 1, 200000, 'BOOKED', 200000),
+  ('Na',    'Bui Thanh Mai',   'SMALL', '2026-12-26', 1, 200000, 'BOOKED', 200000),
+  ('Xoai',  'Dang Quang Vinh', 'SMALL', '2026-12-26', 1, 200000, 'BOOKED', 200000);
